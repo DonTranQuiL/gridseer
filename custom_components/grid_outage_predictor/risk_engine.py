@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -166,7 +166,7 @@ class GridOutageRiskEngine:
     def _dynamic_prior_log_odds(self, dt: datetime) -> float:
         """Calculate dynamic structural prior L0 adjusted by congestion, local hour, and season."""
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         dt = dt.astimezone(self._tz)  # time-of-day windows are local (NL) hours
         hour = dt.hour
         month = dt.month
@@ -436,7 +436,7 @@ class GridOutageRiskEngine:
     ) -> RiskAssessment:
         """Compute calibrated 2h, 24h, and 72h outage probabilities."""
         if now.tzinfo is None:
-            now = now.replace(tzinfo=timezone.utc)
+            now = now.replace(tzinfo=UTC)
 
         # Count each ground-truth signal once: the same P1 sample can reach the
         # engine several times when other layers refresh in between.

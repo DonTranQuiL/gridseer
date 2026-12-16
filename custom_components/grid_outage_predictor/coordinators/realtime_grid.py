@@ -5,7 +5,7 @@ import asyncio
 import logging
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Any
 
@@ -127,7 +127,7 @@ def parse_sirenes_rss(
             try:
                 pub_dt = parsedate_to_datetime(pub_raw)
                 if pub_dt.tzinfo is None:
-                    pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                    pub_dt = pub_dt.replace(tzinfo=UTC)
                 age_min = max(0.0, (now - pub_dt).total_seconds() / 60.0)
             except (TypeError, ValueError):
                 pass
@@ -276,7 +276,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                         errors.append(f"{label}=HTTP {resp.status} ({snippet})")
                         continue
                     payload = await resp.json()
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
                 errors.append(f"{label}={err}")
                 continue
 
@@ -341,7 +341,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                     else:
                         snippet = (await resp.text())[:100].strip()
                         errors.append(f"gridradar POST=HTTP {resp.status} ({snippet})")
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
                 errors.append(f"gridradar POST={err}")
 
 
@@ -361,7 +361,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                             errors.append("swissgrid=no frequency field")
                     else:
                         errors.append(f"swissgrid=HTTP {resp.status}")
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
                 errors.append(f"swissgrid={err}")
 
         # Free fallback 2: Legacy netzfrequenz.info endpoint
@@ -379,7 +379,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                             source = "netzfrequenz.info"
                     else:
                         errors.append(f"netzfrequenz=HTTP {resp.status}")
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+            except (TimeoutError, aiohttp.ClientError, ValueError) as err:
                 errors.append(f"netzfrequenz={err}")
 
         if freq is None:
@@ -446,7 +446,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                             errors.append(f"{muni}=non-XML 200")
                         else:
                             errors.append(f"{candidate_url.split('/')[-1]}=HTTP {resp.status}")
-                except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+                except (TimeoutError, aiohttp.ClientError) as err:
                     errors.append(f"{muni}={err}")
             if not muni_ok:
                 continue
@@ -473,7 +473,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                             return True, incidents, f"ok (national rss.xml fallback, {len(incidents)} matches)"
                     else:
                         errors.append(f"rss.xml=HTTP {resp.status}")
-            except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+            except (TimeoutError, aiohttp.ClientError) as err:
                 errors.append(f"rss.xml={err}")
 
         if any_ok:
@@ -484,7 +484,7 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
         return False, [], diag
 
     async def _async_update_data(self) -> RealtimeGridTelemetry:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         tennet_res, freq_res, p2000_res = await asyncio.gather(
             self._fetch_tennet(now),
             self._fetch_frequency(now),
