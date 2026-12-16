@@ -1,0 +1,71 @@
+# Example alert & protection automations for GridSeer.
+# Replace notify.mobile_app_iphone with your own notify service, and replace
+# "gridseer_8011" with the entity ids of your GridSeer device (Settings > Devices).
+
+- alias: "Grid Outage: Tiered Risk Notification"
+  id: grid_outage_tiered_alert
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: sensor.gridseer_8011_outage_risk_tier
+      to:
+        - "elevated"
+        - "high"
+        - "critical"
+  condition:
+    - condition: template
+      value_template: "{{ trigger.from_state.state != trigger.to_state.state }}"
+  action:
+    - service: notify.mobile_app_iphone
+      data:
+        title: >-
+          {% set tier = states('sensor.gridseer_8011_outage_risk_tier') | upper %}
+          ⚡ Grid Risk {{ tier }}: {{ states('sensor.gridseer_8011_outage_probability_2h_nowcast') }}% (2h)
+        message: >-
+          Driver: {{ states('sensor.gridseer_8011_dominant_risk_driver') }}
+          24h Forecast: {{ states('sensor.gridseer_8011_outage_probability_24h_forecast') }}%
+          Local P1 Stability: {{ states('sensor.gridseer_8011_local_p1_grid_stability_index') }}%
+          Confidence: {{ states('sensor.gridseer_8011_model_data_confidence') }}%
+        data:
+          push:
+            interruption-level: >-
+              {{ 'critical' if is_state('sensor.gridseer_8011_outage_risk_tier', 'critical') else 'time-sensitive' }}
+
+- alias: "Grid Outage: Instant Physical Precursor Alert"
+  id: grid_outage_imminent_precursor_alert
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.gridseer_8011_imminent_outage_precursor
+      to: "on"
+  action:
+    - service: notify.mobile_app_iphone
+      data:
+        title: "🚨 IMMINENT POWER OUTAGE PRECURSOR DETECTED"
+        message: >-
+          2h Risk: {{ states('sensor.gridseer_8011_outage_probability_2h_nowcast') }}% |
+          Driver: {{ states('sensor.gridseer_8011_dominant_risk_driver') }} |
+          Interactions: {{ state_attr('binary_sensor.gridseer_8011_imminent_outage_precursor', 'active_interactions') | join(', ') }}
+        data:
+          push:
+            interruption-level: critical
+
+- alias: "Grid Outage: Proactive Battery & UPS Pre-Charge"
+  id: grid_outage_precharge_batteries
+  mode: single
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.gridseer_8011_outage_probability_24h_forecast
+      above: 35
+      for:
+        minutes: 10
+    - platform: state
+      entity_id: binary_sensor.gridseer_8011_enexis_scheduled_maintenance
+      to: "on"
+  action:
+    - service: persistent_notification.create
+      data:
+        title: "Grid Outage Prep Activated"
+        message: >-
+          24h outage risk reached {{ states('sensor.gridseer_8011_outage_probability_24h_forecast') }}%.
+          Switch home battery/UPS strategy to 100% backup charge hold.

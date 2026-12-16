@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridSeer | Home Assistant</title>
+    <meta name="description" content="GridSeer forecasts the chance of a power outage at your home for the next 2, 24 and 72 hours in Home Assistant, from your P1 meter, regional outages, P2000, KNMI and the Dutch grid.">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="theme-color" content="#0B1120">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="GridSeer for Home Assistant">
+    <meta property="og:description" content="A power outage forecaster for Dutch homes: 2 h, 24 h and 72 h outage chances in one dashboard card.">
+    <meta property="og:url" content="https://dontranquil.github.io/gridseer/">
+    <meta property="og:image" content="https://dontranquil.github.io/gridseer/images/gridseer-card.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://dontranquil.github.io/gridseer/images/gridseer-card.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0B1120] text-slate-200 font-sans selection:bg-amber-500/30 overflow-x-hidden">
+
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#0B1120]/80 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="https://dontranquil.github.io/" class="flex items-center gap-2 text-white font-bold text-xl tracking-wide">
+                <img src="icon.png" alt="" class="w-7 h-7 rounded-lg">
+                GridSeer <span class="text-sky-400 font-light">for HA</span>
+            </a>
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+                <a href="#features" class="hover:text-white transition-colors">Features</a>
+                <a href="#card" class="hover:text-white transition-colors">Card</a>
+                <a href="#sources" class="hover:text-white transition-colors">Data</a>
+                <a href="#installation" class="hover:text-white transition-colors">Install</a>
+                <a href="https://discord.gg/qaHPTTKHae" target="_blank" rel="noopener" class="hover:text-white transition-colors">Discord</a>
+                <a href="https://github.com/DonTranQuiL/gridseer" target="_blank" rel="noopener" class="flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-full transition-all">
+                    <i data-lucide="github" class="w-4 h-4"></i> GitHub
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="relative pt-32 pb-20 lg:pt-44 lg:pb-24 overflow-hidden">
+        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <img src="icon.png" alt="GridSeer" class="w-28 h-28 mx-auto mb-8 rounded-3xl drop-shadow-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-900/30 border border-sky-500/30 text-sky-300 text-sm font-medium mb-6">
+                Power outage forecasting for Dutch homes
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-6">See the outage<br>before it happens.</h1>
+            <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-10">GridSeer combines your P1 smart meter with regional outages, P2000 calls, KNMI warnings, the weather and the state of the grid into one outage chance for the next 2, 24 and 72 hours.</p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="#installation" class="px-6 py-3 rounded-full bg-sky-600 hover:bg-sky-500 text-white font-semibold inline-flex items-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> Install</a>
+                <a href="#card" class="px-6 py-3 rounded-full border border-amber-500/50 text-amber-200 hover:border-amber-300">See the card</a>
+                <a href="https://github.com/DonTranQuiL/gridseer/releases" class="px-6 py-3 rounded-full border border-slate-600 text-slate-200 hover:border-slate-400">Releases</a>
+            </div>
+            <div class="mt-12 flex flex-wrap justify-center gap-3 text-sm">
+                <span class="px-4 py-1.5 rounded-full border border-amber-400/60 bg-amber-400/10 text-amber-300 font-semibold">2 h / 24 h / 72 h</span>
+                <span class="px-4 py-1.5 rounded-full border border-amber-400/60 bg-amber-400/10 text-amber-300 font-semibold">5 data layers</span>
+                <span class="px-4 py-1.5 rounded-full border border-sky-400/60 bg-sky-400/10 text-sky-300 font-semibold">Bundled card</span>
+                <span class="px-4 py-1.5 rounded-full border border-sky-400/60 bg-sky-400/10 text-sky-300 font-semibold">Works without API keys</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="py-20 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-14">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">What you get</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">One <span class="font-mono text-slate-300">GridSeer</span> device with all outage sensors grouped under it. Netherlands only.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/30 p-6">
+                    <i data-lucide="gauge" class="text-amber-400 w-7 h-7 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Three horizons</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">A 2-hour nowcast, a 24-hour forecast and a 72-hour outlook, plus an hourly risk curve you can scrub through in the card.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/30 p-6">
+                    <i data-lucide="activity" class="text-amber-400 w-7 h-7 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Your own meter</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Voltage dips, swells, phase imbalance and short failures from your P1 meter are the strongest local warning signs.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/30 p-6">
+                    <i data-lucide="cloud-lightning" class="text-amber-400 w-7 h-7 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Weather and warnings</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Open-Meteo gusts, rain, snow, heat and soil moisture, KNMI warnings for your exact spot and Blitzortung lightning.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/30 p-6">
+                    <i data-lucide="siren" class="text-amber-400 w-7 h-7 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Nearby events</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">Enexis outages and maintenance near your postcode and P2000 calls about cables, transformers and storm damage.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/30 p-6">
+                    <i data-lucide="zap" class="text-amber-400 w-7 h-7 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Grid stress</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">TenneT reserves, ENTSO-E load and plant outages, NED solar ramps and the European 50 Hz frequency.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/30 p-6">
+                    <i data-lucide="target" class="text-amber-400 w-7 h-7 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-white mb-2">Explains itself</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">A risk tier, the dominant driver, the weight of each layer and a Brier score that measures how well the forecast matches real outages.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="card" class="py-20 bg-slate-900/40 border-y border-slate-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">One control-room card</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Outages, forecast, live grid and sources in four tabs. The card ships with the integration and loads automatically. Screenshot with demo data.</p>
+            </div>
+            <img src="images/gridseer-card.png" alt="GridSeer card with demo data" class="mx-auto rounded-2xl border border-slate-700 shadow-2xl max-w-full" style="max-width:720px" loading="lazy">
+            <pre class="mt-10 mx-auto max-w-xl rounded-2xl border border-slate-700 bg-[#0d1326] p-6 text-sm text-slate-300 overflow-x-auto"><code>type: custom:grid-outage-predictor-card</code></pre>
+        </div>
+    </section>
+
+    <section id="sources" class="py-20">
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-start">
+            <div>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Free data sources</h2>
+                <p class="text-slate-400 mb-6">These work without any key.</p>
+                <div class="rounded-2xl border border-slate-700 bg-[#0d1326] p-6">
+                    <dl class="space-y-3 text-sm">
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">Your P1 smart meter</dt><dd class="text-white text-right">voltage, dips, swells, failures</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">Open-Meteo</dt><dd class="text-white text-right">72 h weather and soil moisture</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">Enexis</dt><dd class="text-white text-right">outages and maintenance near you</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">Sirenes.app P2000</dt><dd class="text-white text-right">emergency calls</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-slate-400 text-xs sm:text-sm">Swissgrid / netzfrequenz.info</dt><dd class="text-white text-right">50 Hz grid frequency</dd></div>
+                    </dl>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Optional keys</h2>
+                <p class="text-slate-400 mb-6">Free sign-ups that raise the data confidence.</p>
+                <div class="rounded-2xl border border-slate-700 bg-[#0d1326] p-6">
+                    <dl class="space-y-3 text-sm">
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">TenneT</dt><dd class="text-white text-right">balancing reserves</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">ENTSO-E</dt><dd class="text-white text-right">load forecast and plant outages</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">NED</dt><dd class="text-white text-right">solar and wind production</dd></div>
+                        <div class="flex justify-between gap-4 border-b border-slate-800 pb-3"><dt class="text-slate-400 text-xs sm:text-sm">KNMI Data Platform</dt><dd class="text-white text-right">official weather warnings</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-slate-400 text-xs sm:text-sm">Gridradar</dt><dd class="text-white text-right">high-resolution frequency</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="installation" class="py-20 bg-slate-900/40 border-y border-slate-800">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-8 text-center">Installation</h2>
+            <ol class="space-y-4 text-slate-300 list-decimal list-inside">
+                <li>Search for <span class="font-semibold text-white">GridSeer</span> in HACS and download it, then restart Home Assistant.</li>
+                <li>Not listed yet? Add <span class="font-mono text-slate-200">https://github.com/DonTranQuiL/gridseer</span> as a custom repository (category Integration).</li>
+                <li>Go to Settings &gt; Devices &amp; Services &gt; Add integration and choose <span class="font-semibold text-white">GridSeer</span>. Pick your P1 voltage sensor, enter your postcode and you're done.</li>
+            </ol>
+            <p class="mt-8 text-center"><a href="https://github.com/DonTranQuiL/gridseer#installation" class="text-sky-300 hover:text-sky-200 underline">Full installation steps in the README</a></p>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center text-sm text-slate-500">
+        <p>GridSeer is a community integration and gives a forecast, not a guarantee. It is not affiliated with Enexis, TenneT, KNMI or any grid operator. MIT licensed.</p>
+        <p class="mt-4 flex flex-wrap justify-center items-center gap-3">
+            <a href="https://liberapay.com/Malosaaa/donate"><img alt="Donate using Liberapay" src="https://liberapay.com/assets/widgets/donate.svg"></a>
+            <a href="https://liberapay.com/Malosaaa/donate"><img alt="Liberapay goal" src="https://img.shields.io/liberapay/goal/Malosaaa.svg?logo=liberapay"></a>
+            <a href="https://liberapay.com/Malosaaa/donate"><img alt="Liberapay patrons" src="https://img.shields.io/liberapay/patrons/Malosaaa.svg?logo=liberapay"></a>
+        </p>
+        <p class="mt-4"><a href="https://github.com/DonTranQuiL" class="hover:text-slate-300">DonTranQuiL on GitHub</a></p>
+    </footer>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

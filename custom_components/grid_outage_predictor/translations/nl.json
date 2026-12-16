@@ -1,0 +1,169 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stap 1: P1 slimme meter",
+        "description": "Kies de sensoren van je P1-meter. Spanning L1 is verplicht; de andere fasen, dips, pieken, storingstellers, Blitzortung en een UPS maken de voorspelling nauwkeuriger.",
+        "data": {
+          "p1_voltage_l1": "P1-spanning fase 1 (verplicht)",
+          "p1_voltage_l2": "P1-spanning fase 2",
+          "p1_voltage_l3": "P1-spanning fase 3",
+          "p1_sags_l1": "P1-spanningsdips L1",
+          "p1_sags_l2": "P1-spanningsdips L2",
+          "p1_sags_l3": "P1-spanningsdips L3",
+          "p1_swells_l1": "P1-spanningspieken L1",
+          "p1_swells_l2": "P1-spanningspieken L2",
+          "p1_swells_l3": "P1-spanningspieken L3",
+          "p1_power_fail_any": "P1 aantal korte stroomonderbrekingen",
+          "p1_power_fail_long": "P1 aantal lange stroomonderbrekingen",
+          "p1_frequency": "P1-netfrequentie (Hz)",
+          "blitzortung_distance": "Blitzortung bliksemafstand (km)",
+          "blitzortung_counter": "Blitzortung bliksemteller",
+          "ups_status_entity": "UPS-statusentiteit (detecteert echte storingen)"
+        }
+      },
+      "location": {
+        "title": "Stap 2: locatie",
+        "description": "Je 4-cijferige postcode, de gemeente voor de P2000-feed, optionele buurgemeenten en het netcongestie-niveau bij jou in de buurt.",
+        "data": {
+          "postcode": "4-cijferige postcode (bijv. 8011)",
+          "municipality": "Gemeente voor P2000 (bijv. zwolle)",
+          "neighbor_municipalities": "Buurgemeenten (kommagescheiden, optioneel)",
+          "congestion_tier": "Netcongestie-niveau (capaciteitskaart Netbeheer Nederland)",
+          "latitude": "Breedtegraad",
+          "longitude": "Lengtegraad"
+        }
+      },
+      "apis": {
+        "title": "Stap 3: databronnen",
+        "description": "Alle API-sleutels zijn optioneel. Open-Meteo, Enexis, P2000 en de 50 Hz-terugval werken zonder sleutel. Met sleutels voor TenneT, ENTSO-E, NED, KNMI en Gridradar stijgt de betrouwbaarheid.",
+        "data": {
+          "tennet_api_key": "TenneT API-sleutel (developer.tennet.eu)",
+          "entsoe_token": "ENTSO-E security token",
+          "ned_api_key": "Nationaal Energie Dashboard API-sleutel (ned.nl)",
+          "knmi_api_key": "KNMI Open Data API-sleutel",
+          "gridradar_token": "Gridradar API-token",
+          "enable_open_meteo": "Open-Meteo 72-uursweer en bodemvocht (gratis)",
+          "enable_enexis_scrape": "Enexis storingen- en onderhoudsmonitor",
+          "enable_p2000": "Sirenes.app P2000-feed (gratis)",
+          "enable_netzfrequenz_fallback": "Gratis 50 Hz-frequentie als terugval (Swissgrid / netzfrequenz.info)"
+        }
+      }
+    },
+    "error": {
+      "p1_entity_required": "Een geldige, actieve P1-spanningssensor L1 is verplicht.",
+      "invalid_postcode": "Vul een geldige 4-cijferige postcode in."
+    },
+    "abort": {
+      "already_configured": "Deze postcode is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "P1 slimme meter",
+        "description": "Kies de sensoren van je P1-meter. Spanning L1 is verplicht; de andere fasen, dips, pieken, storingstellers, Blitzortung en een UPS maken de voorspelling nauwkeuriger.",
+        "data": {
+          "p1_voltage_l1": "P1-spanning fase 1 (verplicht)",
+          "p1_voltage_l2": "P1-spanning fase 2",
+          "p1_voltage_l3": "P1-spanning fase 3",
+          "p1_sags_l1": "P1-spanningsdips L1",
+          "p1_sags_l2": "P1-spanningsdips L2",
+          "p1_sags_l3": "P1-spanningsdips L3",
+          "p1_swells_l1": "P1-spanningspieken L1",
+          "p1_swells_l2": "P1-spanningspieken L2",
+          "p1_swells_l3": "P1-spanningspieken L3",
+          "p1_power_fail_any": "P1 aantal korte stroomonderbrekingen",
+          "p1_power_fail_long": "P1 aantal lange stroomonderbrekingen",
+          "p1_frequency": "P1-netfrequentie (Hz)",
+          "blitzortung_distance": "Blitzortung bliksemafstand (km)",
+          "blitzortung_counter": "Blitzortung bliksemteller",
+          "ups_status_entity": "UPS-statusentiteit (detecteert echte storingen)"
+        }
+      },
+      "location": {
+        "title": "Locatie",
+        "description": "Je 4-cijferige postcode, de gemeente voor de P2000-feed, optionele buurgemeenten en het netcongestie-niveau bij jou in de buurt.",
+        "data": {
+          "postcode": "4-cijferige postcode (bijv. 8011)",
+          "municipality": "Gemeente voor P2000 (bijv. zwolle)",
+          "neighbor_municipalities": "Buurgemeenten (kommagescheiden, optioneel)",
+          "congestion_tier": "Netcongestie-niveau (capaciteitskaart Netbeheer Nederland)",
+          "latitude": "Breedtegraad",
+          "longitude": "Lengtegraad"
+        }
+      },
+      "apis": {
+        "title": "Databronnen",
+        "description": "Alle API-sleutels zijn optioneel. Open-Meteo, Enexis, P2000 en de 50 Hz-terugval werken zonder sleutel. Met sleutels voor TenneT, ENTSO-E, NED, KNMI en Gridradar stijgt de betrouwbaarheid.",
+        "data": {
+          "tennet_api_key": "TenneT API-sleutel (developer.tennet.eu)",
+          "entsoe_token": "ENTSO-E security token",
+          "ned_api_key": "Nationaal Energie Dashboard API-sleutel (ned.nl)",
+          "knmi_api_key": "KNMI Open Data API-sleutel",
+          "gridradar_token": "Gridradar API-token",
+          "enable_open_meteo": "Open-Meteo 72-uursweer en bodemvocht (gratis)",
+          "enable_enexis_scrape": "Enexis storingen- en onderhoudsmonitor",
+          "enable_p2000": "Sirenes.app P2000-feed (gratis)",
+          "enable_netzfrequenz_fallback": "Gratis 50 Hz-frequentie als terugval (Swissgrid / netzfrequenz.info)"
+        }
+      }
+    },
+    "error": {
+      "p1_entity_required": "Een geldige, actieve P1-spanningssensor L1 is verplicht.",
+      "invalid_postcode": "Vul een geldige 4-cijferige postcode in."
+    }
+  },
+  "selector": {
+    "congestion_tier": {
+      "options": {
+        "normal": "Normaal",
+        "limited": "Beperkt",
+        "congested": "Congestie",
+        "severe": "Ernstig"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "probability_2h": {
+        "name": "Storingskans (2 uur)"
+      },
+      "probability_24h": {
+        "name": "Storingskans (24 uur)"
+      },
+      "probability_72h": {
+        "name": "Storingskans (72 uur)"
+      },
+      "risk_tier": {
+        "name": "Storingsrisico-niveau",
+        "state": {
+          "nominal": "Normaal",
+          "elevated": "Verhoogd",
+          "high": "Hoog",
+          "critical": "Kritiek"
+        }
+      },
+      "dominant_driver": {
+        "name": "Belangrijkste risicofactor"
+      },
+      "data_confidence": {
+        "name": "Betrouwbaarheid data"
+      },
+      "p1_stability_index": {
+        "name": "Lokale P1-netstabiliteit"
+      },
+      "model_brier_score": {
+        "name": "Kalibratie (Brier-score)"
+      }
+    },
+    "binary_sensor": {
+      "imminent_precursor": {
+        "name": "Dreigende storing"
+      },
+      "scheduled_maintenance": {
+        "name": "Gepland Enexis-onderhoud"
+      }
+    }
+  }
+}

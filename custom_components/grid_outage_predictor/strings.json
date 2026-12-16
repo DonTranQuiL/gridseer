@@ -1,0 +1,169 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Step 1: P1 smart meter",
+        "description": "Pick your P1 meter sensors. Voltage L1 is required; the other phases, sags, swells, failure counters, Blitzortung and a UPS make the forecast more precise.",
+        "data": {
+          "p1_voltage_l1": "P1 voltage phase 1 (required)",
+          "p1_voltage_l2": "P1 voltage phase 2",
+          "p1_voltage_l3": "P1 voltage phase 3",
+          "p1_sags_l1": "P1 voltage sags L1",
+          "p1_sags_l2": "P1 voltage sags L2",
+          "p1_sags_l3": "P1 voltage sags L3",
+          "p1_swells_l1": "P1 voltage swells L1",
+          "p1_swells_l2": "P1 voltage swells L2",
+          "p1_swells_l3": "P1 voltage swells L3",
+          "p1_power_fail_any": "P1 short power failures count",
+          "p1_power_fail_long": "P1 long power failures count",
+          "p1_frequency": "P1 grid frequency (Hz)",
+          "blitzortung_distance": "Blitzortung lightning distance (km)",
+          "blitzortung_counter": "Blitzortung lightning counter",
+          "ups_status_entity": "UPS status entity (detects real outages)"
+        }
+      },
+      "location": {
+        "title": "Step 2: location",
+        "description": "Your Dutch 4-digit postcode, the municipality used for the P2000 feed, optional neighbouring municipalities and your local grid congestion level.",
+        "data": {
+          "postcode": "4-digit postcode (e.g. 8011)",
+          "municipality": "Municipality for P2000 (e.g. zwolle)",
+          "neighbor_municipalities": "Neighbouring municipalities (comma-separated, optional)",
+          "congestion_tier": "Grid congestion level (Netbeheer Nederland capacity map)",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      },
+      "apis": {
+        "title": "Step 3: data sources",
+        "description": "All API keys are optional. Open-Meteo, Enexis, P2000 and the 50 Hz fallback work without a key. Adding TenneT, ENTSO-E, NED, KNMI and Gridradar keys raises the data confidence.",
+        "data": {
+          "tennet_api_key": "TenneT API key (developer.tennet.eu)",
+          "entsoe_token": "ENTSO-E security token",
+          "ned_api_key": "Nationaal Energie Dashboard API key (ned.nl)",
+          "knmi_api_key": "KNMI Open Data API key",
+          "gridradar_token": "Gridradar API token",
+          "enable_open_meteo": "Open-Meteo 72h weather and soil moisture (free)",
+          "enable_enexis_scrape": "Enexis outage and maintenance monitor",
+          "enable_p2000": "Sirenes.app P2000 feed (free)",
+          "enable_netzfrequenz_fallback": "Free 50 Hz frequency fallback (Swissgrid / netzfrequenz.info)"
+        }
+      }
+    },
+    "error": {
+      "p1_entity_required": "A valid, active P1 voltage L1 sensor is required.",
+      "invalid_postcode": "Enter a valid 4-digit Dutch postcode."
+    },
+    "abort": {
+      "already_configured": "This postcode is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "P1 smart meter",
+        "description": "Pick your P1 meter sensors. Voltage L1 is required; the other phases, sags, swells, failure counters, Blitzortung and a UPS make the forecast more precise.",
+        "data": {
+          "p1_voltage_l1": "P1 voltage phase 1 (required)",
+          "p1_voltage_l2": "P1 voltage phase 2",
+          "p1_voltage_l3": "P1 voltage phase 3",
+          "p1_sags_l1": "P1 voltage sags L1",
+          "p1_sags_l2": "P1 voltage sags L2",
+          "p1_sags_l3": "P1 voltage sags L3",
+          "p1_swells_l1": "P1 voltage swells L1",
+          "p1_swells_l2": "P1 voltage swells L2",
+          "p1_swells_l3": "P1 voltage swells L3",
+          "p1_power_fail_any": "P1 short power failures count",
+          "p1_power_fail_long": "P1 long power failures count",
+          "p1_frequency": "P1 grid frequency (Hz)",
+          "blitzortung_distance": "Blitzortung lightning distance (km)",
+          "blitzortung_counter": "Blitzortung lightning counter",
+          "ups_status_entity": "UPS status entity (detects real outages)"
+        }
+      },
+      "location": {
+        "title": "Location",
+        "description": "Your Dutch 4-digit postcode, the municipality used for the P2000 feed, optional neighbouring municipalities and your local grid congestion level.",
+        "data": {
+          "postcode": "4-digit postcode (e.g. 8011)",
+          "municipality": "Municipality for P2000 (e.g. zwolle)",
+          "neighbor_municipalities": "Neighbouring municipalities (comma-separated, optional)",
+          "congestion_tier": "Grid congestion level (Netbeheer Nederland capacity map)",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        }
+      },
+      "apis": {
+        "title": "Data sources",
+        "description": "All API keys are optional. Open-Meteo, Enexis, P2000 and the 50 Hz fallback work without a key. Adding TenneT, ENTSO-E, NED, KNMI and Gridradar keys raises the data confidence.",
+        "data": {
+          "tennet_api_key": "TenneT API key (developer.tennet.eu)",
+          "entsoe_token": "ENTSO-E security token",
+          "ned_api_key": "Nationaal Energie Dashboard API key (ned.nl)",
+          "knmi_api_key": "KNMI Open Data API key",
+          "gridradar_token": "Gridradar API token",
+          "enable_open_meteo": "Open-Meteo 72h weather and soil moisture (free)",
+          "enable_enexis_scrape": "Enexis outage and maintenance monitor",
+          "enable_p2000": "Sirenes.app P2000 feed (free)",
+          "enable_netzfrequenz_fallback": "Free 50 Hz frequency fallback (Swissgrid / netzfrequenz.info)"
+        }
+      }
+    },
+    "error": {
+      "p1_entity_required": "A valid, active P1 voltage L1 sensor is required.",
+      "invalid_postcode": "Enter a valid 4-digit Dutch postcode."
+    }
+  },
+  "selector": {
+    "congestion_tier": {
+      "options": {
+        "normal": "Normal",
+        "limited": "Limited",
+        "congested": "Congested",
+        "severe": "Severe"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "probability_2h": {
+        "name": "Outage Probability (2h Nowcast)"
+      },
+      "probability_24h": {
+        "name": "Outage Probability (24h Forecast)"
+      },
+      "probability_72h": {
+        "name": "Outage Probability (72h Outlook)"
+      },
+      "risk_tier": {
+        "name": "Outage Risk Tier",
+        "state": {
+          "nominal": "Nominal",
+          "elevated": "Elevated",
+          "high": "High",
+          "critical": "Critical"
+        }
+      },
+      "dominant_driver": {
+        "name": "Dominant Risk Driver"
+      },
+      "data_confidence": {
+        "name": "Model Data Confidence"
+      },
+      "p1_stability_index": {
+        "name": "Local P1 Grid Stability Index"
+      },
+      "model_brier_score": {
+        "name": "Forecast Calibration Brier Score"
+      }
+    },
+    "binary_sensor": {
+      "imminent_precursor": {
+        "name": "Imminent Outage Precursor"
+      },
+      "scheduled_maintenance": {
+        "name": "Enexis Scheduled Maintenance"
+      }
+    }
+  }
+}
