@@ -1,14 +1,27 @@
 # GridSeer – power outage forecaster for Home Assistant
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
-[![Version](https://img.shields.io/github/v/release/DonTranQuiL/gridseer?color=blue)](https://github.com/DonTranQuiL/gridseer/releases)
-[![Maintained](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://github.com/DonTranQuiL/gridseer/commits/main)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.1+-blue.svg)](https://www.home-assistant.io/)
-[![Discord](https://img.shields.io/badge/Discord-join%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/qaHPTTKHae)
-[![Liberapay patrons](https://img.shields.io/liberapay/patrons/Malosaaa.svg?logo=liberapay)](https://liberapay.com/Malosaaa/donate)
-[![Liberapay goal](https://img.shields.io/liberapay/goal/Malosaaa.svg?logo=liberapay)](https://liberapay.com/Malosaaa/donate)
+<div align="center">
 
+[![Latest Release](https://img.shields.io/github/v/release/DonTranQuiL/gridseer?style=for-the-badge&color=007ec6)](https://github.com/DonTranQuiL/gridseer/releases)
+[![License](https://img.shields.io/github/license/DonTranQuiL/gridseer?style=for-the-badge&color=007ec6)](https://github.com/DonTranQuiL/gridseer/blob/main/LICENSE)
+[![Home Assistant CI](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/hass-ci.yml?label=Home%20Assistant%20CI&style=for-the-badge)](https://github.com/DonTranQuiL/gridseer/actions/workflows/hass-ci.yml)
+[![Code Checks](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/codechecker.yml?style=for-the-badge&label=CODE%20CHECKS&color=5dbb0f)](https://github.com/DonTranQuiL/gridseer/actions)
+[![Tests](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/tests.yml?style=for-the-badge&label=TESTS&color=5dbb0f)](https://github.com/DonTranQuiL/gridseer/actions)
+[![HACS Validation](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/hacs.yaml?style=for-the-badge&label=HACS%20VALIDATION&color=5dbb0f)](https://github.com/DonTranQuiL/gridseer/actions)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-5dbb0f?style=for-the-badge)](https://github.com/pre-commit/pre-commit)
+[![Ruff](https://img.shields.io/badge/code%20style-ruff-000000?style=for-the-badge)](https://github.com/astral-sh/ruff)
+[![HACS Custom](https://img.shields.io/badge/HACS-CUSTOM-ff6e27?style=for-the-badge)](https://hacs.xyz/)
+[![Home Assistant Version](https://img.shields.io/badge/Home%20Assistant-2025.1%2B-007ec6?style=for-the-badge)](https://www.home-assistant.io/)
+[![Maintainer](https://img.shields.io/badge/maintainer-%40DonTranQuiL-007ec6?style=for-the-badge)](https://github.com/DonTranQuiL)
+[![Donate](https://img.shields.io/badge/buy%20me%20a%20coffee-donate-ffdd00?style=for-the-badge)](https://ko-fi.com/DonTranQuiL)
+[![Liberapay patrons](https://img.shields.io/liberapay/patrons/Malosaaa.svg?logo=liberapay&style=for-the-badge)](https://liberapay.com/Malosaaa/donate)
+[![Liberapay goal](https://img.shields.io/liberapay/goal/Malosaaa.svg?logo=liberapay&style=for-the-badge)](https://liberapay.com/Malosaaa/donate)
 <a href="https://liberapay.com/Malosaaa/donate"><img alt="Donate using Liberapay" src="https://liberapay.com/assets/widgets/donate.svg"></a>
+[![Community Forum](https://img.shields.io/badge/community-forum-007ec6?style=for-the-badge)](https://github.com/DonTranQuiL/gridseer/issues)
+[![Discord](https://img.shields.io/badge/Discord-join%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/qaHPTTKHae)
+
+</div>
+
 
 **GridSeer** forecasts the chance of a power outage at your home for the next **2 hours, 24 hours and 72 hours**. It combines what your own P1 smart meter sees (voltage dips, swells, phase imbalance, short failures) with regional outage reports, P2000 emergency calls, KNMI weather warnings, a 72-hour weather forecast and the state of the Dutch and European grid. Everything shows up in one animated dashboard card that installs itself.
 
@@ -99,6 +112,10 @@ All entities sit under one **GridSeer** device.
 | Forecast calibration Brier score | Lower is better (needs a UPS or P1 failure counters) |
 | Imminent outage precursor | Turns on when an outage looks imminent |
 | Enexis scheduled maintenance | On when Enexis plans work in your postcode |
+
+![GridSeer entities and activity in Home Assistant](docs/images/sensors-activity.png)
+
+*GridSeer entities and activity in Home Assistant*
 
 GridSeer also fires a `grid_outage_predictor_ground_truth_outage` event when a real outage is detected.
 
