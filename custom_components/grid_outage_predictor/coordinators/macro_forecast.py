@@ -6,7 +6,7 @@ import io
 import logging
 import xml.etree.ElementTree as ET
 import zipfile
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import aiohttp
@@ -162,7 +162,7 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
                 if resp.status != 200:
                     return False, 0.0, 0.25, [], f"HTTP {resp.status}"
                 data = await resp.json()
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+        except (TimeoutError, aiohttp.ClientError, ValueError) as err:
             _LOGGER.debug("Open-Meteo error: %s", err)
             return False, 0.0, 0.25, [], f"error: {err}"
 
@@ -184,7 +184,7 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
 
         for idx, t_str in enumerate(times):
             try:
-                dt = datetime.fromisoformat(t_str).replace(tzinfo=timezone.utc)
+                dt = datetime.fromisoformat(t_str).replace(tzinfo=UTC)
             except ValueError:
                 continue
 
@@ -264,7 +264,7 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
                 _query_type(2, 1),  # Solar forecast
             )
             last_status = f"solar={s_st}({len(solar_cur)}), wind={w_st}({len(wind_cur)}), fc={f_st}({len(solar_fc)})"
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as err:
+        except (TimeoutError, aiohttp.ClientError, ValueError) as err:
             _LOGGER.warning("NED API error: %s", err)
             return False, 0.0, 0.0, 0.0, 0.0, f"error: {err}"
 
@@ -337,7 +337,7 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
                 if resp.status == 200:
                     unavail_cnt, unavail_mw = parse_entsoe_unavailability_xml(await resp.read())
                     ok = True
-        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        except (TimeoutError, aiohttp.ClientError) as err:
             _LOGGER.debug("ENTSO-E fetch error: %s", err)
             diag = f"error: {err}"
 
@@ -350,7 +350,7 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
         return False, None, 0, 0.0, diag
 
     async def _async_update_data(self) -> MacroForecastTelemetry:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         om_res, ned_res, entsoe_res = await asyncio.gather(
             self._fetch_open_meteo(now),
             self._fetch_ned(now),

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -156,7 +156,7 @@ class FusionRiskCoordinator(DataUpdateCoordinator[RiskAssessment]):
 
     def recalculate(self) -> RiskAssessment:
         return self._engine.calculate(
-            now=datetime.now(timezone.utc),
+            now=datetime.now(UTC),
             p1=self._local_p1.data,
             rt=self._realtime_grid.data,
             dso=self._regional_dso.data,

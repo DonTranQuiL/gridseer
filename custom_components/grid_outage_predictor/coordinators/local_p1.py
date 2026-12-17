@@ -5,7 +5,7 @@ import logging
 import math
 import re
 from collections import deque
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -102,7 +102,7 @@ class LocalP1Coordinator(DataUpdateCoordinator[LocalP1Telemetry]):
         return max(0, current_val - baseline)
 
     async def _async_update_data(self) -> LocalP1Telemetry:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         voltages: dict[str, float] = {}
         for phase, key in (

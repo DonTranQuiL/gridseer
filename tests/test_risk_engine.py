@@ -2,7 +2,7 @@
 import sys
 import types
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,7 +66,7 @@ from grid_outage_predictor.risk_engine import BrierTracker, GridOutageRiskEngine
 
 class TestGridOutagePredictor(unittest.TestCase):
     def setUp(self):
-        self.now = datetime(2026, 12, 13, 18, 0, tzinfo=timezone.utc)
+        self.now = datetime(2026, 12, 13, 18, 0, tzinfo=UTC)
         self.engine = GridOutageRiskEngine(congestion_tier="congested")
 
     def _weather_series(self, gust=25.0, temp=8.0, cape=0.0, soil=0.25, rad=0.0):
@@ -102,7 +102,7 @@ class TestGridOutagePredictor(unittest.TestCase):
         self.assertEqual(res.data_confidence_pct, 100.0)
 
     def test_summer_solar_overvoltage_interaction(self):
-        summer_noon = datetime(2026, 7, 15, 13, 0, tzinfo=timezone.utc)
+        summer_noon = datetime(2026, 7, 15, 13, 0, tzinfo=UTC)
         p1 = LocalP1Telemetry(timestamp=summer_noon, voltages={"L1": 251.2, "L2": 248.5, "L3": 249.0},
                               max_voltage_deviation_v=21.2, max_voltage_v=251.2, min_voltage_v=248.5,
                               phase_imbalance_v=2.7, voltage_std_15m=2.1, swells_delta_15m=2, p1_healthy=True)
@@ -235,11 +235,11 @@ class TestGridOutagePredictor(unittest.TestCase):
     def test_prior_uses_local_time(self):
         engine = GridOutageRiskEngine(congestion_tier="normal", time_zone="Europe/Amsterdam")
         # 16:30 UTC in December is 17:30 in Amsterdam -> inside the 17-20h winter evening peak
-        evening = engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 16, 30, tzinfo=timezone.utc))
+        evening = engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 16, 30, tzinfo=UTC))
         # 03:30 UTC is 04:30 local -> night discount
-        night = engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 3, 30, tzinfo=timezone.utc))
+        night = engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 3, 30, tzinfo=UTC))
         utc_engine = GridOutageRiskEngine(congestion_tier="normal", time_zone="UTC")
-        evening_utc = utc_engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 16, 30, tzinfo=timezone.utc))
+        evening_utc = utc_engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 16, 30, tzinfo=UTC))
         self.assertGreater(evening, evening_utc)
         self.assertLess(night, evening)
 

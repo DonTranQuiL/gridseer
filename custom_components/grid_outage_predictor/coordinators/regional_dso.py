@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import aiohttp
@@ -144,9 +144,9 @@ def _parse_iso(val: str | None) -> datetime | None:
     if not val:
         return None
     try:
-        dt = datetime.fromisoformat(val.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(val)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         return dt
     except ValueError:
         return None
@@ -244,7 +244,7 @@ class RegionalDsoCoordinator(DataUpdateCoordinator[RegionalDsoTelemetry]):
                     _LOGGER.warning("Enexis scrape HTTP %s", resp.status)
                     return False, [], False, f"HTTP {resp.status}"
                 html = await resp.text()
-        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        except (TimeoutError, aiohttp.ClientError) as err:
             _LOGGER.warning("Enexis scrape error: %s", err)
             return False, [], False, f"error: {err}"
 
@@ -308,12 +308,12 @@ class RegionalDsoCoordinator(DataUpdateCoordinator[RegionalDsoTelemetry]):
 
             warnings = parse_knmi_warnings_snapshot(snapshot, lat, lon)
             return True, warnings, f"ok ({len(warnings)} active warnings at location)"
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError) as err:
+        except (TimeoutError, aiohttp.ClientError, ValueError, KeyError) as err:
             _LOGGER.warning("KNMI fetch error: %s", err)
             return False, [], f"error: {err}"
 
     async def _async_update_data(self) -> RegionalDsoTelemetry:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         enexis_res, knmi_res = await asyncio.gather(
             self._fetch_enexis(),
             self._fetch_knmi(),
