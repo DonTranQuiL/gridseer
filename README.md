@@ -8,6 +8,7 @@
 [![Code Checks](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/codechecker.yml?style=for-the-badge&label=CODE%20CHECKS&color=5dbb0f)](https://github.com/DonTranQuiL/gridseer/actions)
 [![Tests](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/tests.yml?style=for-the-badge&label=TESTS&color=5dbb0f)](https://github.com/DonTranQuiL/gridseer/actions)
 [![HACS Validation](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/hacs.yaml?style=for-the-badge&label=HACS%20VALIDATION&color=5dbb0f)](https://github.com/DonTranQuiL/gridseer/actions)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/DonTranQuiL/gridseer/codeql.yml?style=for-the-badge&label=CodeQL)](https://github.com/DonTranQuiL/gridseer/actions/workflows/codeql.yml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-5dbb0f?style=for-the-badge)](https://github.com/pre-commit/pre-commit)
 [![Ruff](https://img.shields.io/badge/code%20style-ruff-000000?style=for-the-badge)](https://github.com/astral-sh/ruff)
 [![HACS Custom](https://img.shields.io/badge/HACS-CUSTOM-ff6e27?style=for-the-badge)](https://hacs.xyz/)
@@ -132,6 +133,12 @@ Optional settings: `title`, `postcode` (only needed with more than one GridSeer 
 ## Example automations
 
 See [examples/grid_outage_alerts.yaml](examples/grid_outage_alerts.yaml) for tiered phone alerts, an instant precursor alert and a home battery pre-charge trigger.
+
+## Security & Privacy
+
+- **Automated security scanning:** Continuously scanned on every commit, pull request, and weekly schedule with [GitHub CodeQL](https://github.com/DonTranQuiL/gridseer/actions/workflows/codeql.yml) and **Dependabot** vulnerability alerts.
+- **No telemetry or tracking:** This integration does not collect analytics or phone home — it only communicates with its configured data source and your local Home Assistant instance.
+- **Responsible disclosure:** Private vulnerability reporting is enabled. See [SECURITY.md](https://github.com/DonTranQuiL/gridseer/security/policy) to report a security issue privately.
 
 ## Support
 
