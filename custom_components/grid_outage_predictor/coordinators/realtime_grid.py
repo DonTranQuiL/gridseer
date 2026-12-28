@@ -7,6 +7,7 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
+from functools import partial
 from typing import Any
 
 import aiohttp
@@ -441,7 +442,11 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                             if "<rss" in xml_text.lower() or "<feed" in xml_text.lower():
                                 any_ok = True
                                 muni_ok = True
-                                incidents.extend(parse_sirenes_rss(xml_text, muni, is_home, now))
+                                incidents.extend(
+                                    await self.hass.async_add_executor_job(
+                                        parse_sirenes_rss, xml_text, muni, is_home, now
+                                    )
+                                )
                                 break
                             errors.append(f"{muni}=non-XML 200")
                         else:
@@ -462,12 +467,15 @@ class RealtimeGridCoordinator(DataUpdateCoordinator[RealtimeGridTelemetry]):
                         if "<rss" in xml_text.lower() or "<feed" in xml_text.lower():
                             any_ok = True
                             incidents.extend(
-                                parse_sirenes_rss(
-                                    xml_text,
-                                    home_muni,
-                                    True,
-                                    now,
-                                    filter_municipalities=targets,
+                                await self.hass.async_add_executor_job(
+                                    partial(
+                                        parse_sirenes_rss,
+                                        xml_text,
+                                        home_muni,
+                                        True,
+                                        now,
+                                        filter_municipalities=targets,
+                                    )
                                 )
                             )
                             return True, incidents, f"ok (national rss.xml fallback, {len(incidents)} matches)"

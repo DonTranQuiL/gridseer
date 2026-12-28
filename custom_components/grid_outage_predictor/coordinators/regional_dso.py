@@ -255,7 +255,9 @@ class RegionalDsoCoordinator(DataUpdateCoordinator[RegionalDsoTelemetry]):
             )
             return False, [], False, "page layout changed (no outage markers)"
 
-        items, planned_local = parse_enexis_html(html, postcode)
+        items, planned_local = await self.hass.async_add_executor_job(
+            parse_enexis_html, html, postcode
+        )
         active_cnt = sum(1 for i in items if not i.is_planned)
         planned_cnt = sum(1 for i in items if i.is_planned)
         return True, items, planned_local, f"ok ({active_cnt} active, {planned_cnt} planned near {postcode})"
@@ -306,7 +308,9 @@ class RegionalDsoCoordinator(DataUpdateCoordinator[RegionalDsoTelemetry]):
                     return False, [], f"snapshot HTTP {resp.status}"
                 snapshot = await resp.json()
 
-            warnings = parse_knmi_warnings_snapshot(snapshot, lat, lon)
+            warnings = await self.hass.async_add_executor_job(
+                parse_knmi_warnings_snapshot, snapshot, lat, lon
+            )
             return True, warnings, f"ok ({len(warnings)} active warnings at location)"
         except (TimeoutError, aiohttp.ClientError, ValueError, KeyError) as err:
             _LOGGER.warning("KNMI fetch error: %s", err)

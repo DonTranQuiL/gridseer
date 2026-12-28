@@ -4,6 +4,7 @@ import types
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "custom_components"))
@@ -41,6 +42,8 @@ _stub_module("homeassistant.helpers.typing", {"ConfigType": dict})
 _stub_module("homeassistant.helpers.aiohttp_client", {"async_get_clientsession": lambda hass: None})
 _stub_module("homeassistant.helpers.update_coordinator", {"DataUpdateCoordinator": _DummyCoord})
 _stub_module("homeassistant.helpers.storage", {"Store": _DummyCoord})
+_stub_module("homeassistant.util")
+_stub_module("homeassistant.util.dt", {"async_get_time_zone": None, "get_default_time_zone": None})
 
 from grid_outage_predictor.const import INTEGRATION_VERSION
 from grid_outage_predictor.coordinators.local_p1 import ups_state_on_battery
@@ -233,12 +236,12 @@ class TestGridOutagePredictor(unittest.TestCase):
         self.assertFalse(ups_state_on_battery("binary_sensor.ups_on_battery", "off"))
 
     def test_prior_uses_local_time(self):
-        engine = GridOutageRiskEngine(congestion_tier="normal", time_zone="Europe/Amsterdam")
+        engine = GridOutageRiskEngine(congestion_tier="normal", tz=ZoneInfo("Europe/Amsterdam"))
         # 16:30 UTC in December is 17:30 in Amsterdam -> inside the 17-20h winter evening peak
         evening = engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 16, 30, tzinfo=UTC))
         # 03:30 UTC is 04:30 local -> night discount
         night = engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 3, 30, tzinfo=UTC))
-        utc_engine = GridOutageRiskEngine(congestion_tier="normal", time_zone="UTC")
+        utc_engine = GridOutageRiskEngine(congestion_tier="normal", tz=ZoneInfo("UTC"))
         evening_utc = utc_engine._dynamic_prior_log_odds(datetime(2026, 12, 14, 16, 30, tzinfo=UTC))
         self.assertGreater(evening, evening_utc)
         self.assertLess(night, evening)
@@ -408,6 +411,72 @@ class TestGridOutagePredictor(unittest.TestCase):
         )
         asyncio.run(JSModuleRegistration(hass3).async_register())
         self.assertEqual(_extra_js_calls, ["/grid_outage_predictor/grid-outage-predictor-card.js?v=" + INTEGRATION_VERSION])
+
+
+    def test_engine_uses_passed_tzinfo_and_never_loads_zoneinfo(self):
+        import inspect
+
+        from grid_outage_predictor import risk_engine
+
+        src = inspect.getsource(risk_engine)
+        self.assertNotIn("ZoneInfo(", src)
+        self.assertNotIn("import zoneinfo", src)
+        ams = ZoneInfo("Europe/Amsterdam")
+        engine = GridOutageRiskEngine(congestion_tier="normal", tz=ams)
+        self.assertIs(engine._tz, ams)
+        # Without a tzinfo the engine falls back to UTC instead of reading tz data
+        self.assertIs(GridOutageRiskEngine()._tz, UTC)
+
+    def test_setup_resolves_time_zone_off_the_event_loop(self):
+        setup_src = (ROOT / "custom_components" / "grid_outage_predictor" / "__init__.py").read_text()
+        self.assertIn("await dt_util.async_get_time_zone(hass.config.time_zone)", setup_src)
+        self.assertIn("dt_util.get_default_time_zone()", setup_src)
+        self.assertNotIn("time_zone=hass.config.time_zone", setup_src)
+
+    def test_feed_parsers_run_in_executor(self):
+        import ast
+
+        base = ROOT / "custom_components" / "grid_outage_predictor" / "coordinators"
+        expected = {
+            "macro_forecast.py": {"parse_entsoe_load_xml", "parse_entsoe_unavailability_xml"},
+            "realtime_grid.py": {"parse_sirenes_rss"},
+            "regional_dso.py": {"parse_enexis_html", "parse_knmi_warnings_snapshot"},
+        }
+
+        def called_name(node):
+            f = node.func
+            if isinstance(f, ast.Name):
+                return f.id
+            if isinstance(f, ast.Call) and isinstance(f.func, ast.Name) and f.func.id == "partial" and f.args:
+                return f.args[0].id if isinstance(f.args[0], ast.Name) else None
+            return None
+
+        for fname, parsers in expected.items():
+            tree = ast.parse((base / fname).read_text())
+            direct, via_executor = set(), set()
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.Call):
+                    continue
+                if isinstance(node.func, ast.Attribute) and node.func.attr == "async_add_executor_job" and node.args:
+                    arg = node.args[0]
+                    name = called_name(arg) if isinstance(arg, ast.Call) else (
+                        arg.id if isinstance(arg, ast.Name) else None
+                    )
+                    if name in parsers:
+                        via_executor.add(name)
+                elif isinstance(node.func, ast.Name) and node.func.id in parsers:
+                    direct.add(node.func.id)
+            self.assertEqual(via_executor, parsers, fname)
+            self.assertEqual(direct, set(), f"{fname}: parser called directly on the event loop")
+
+    def test_card_escapes_p1_sag_and_swell_counters(self):
+        card = (
+            ROOT / "custom_components" / "grid_outage_predictor" / "frontend" / "grid-outage-predictor-card.js"
+        ).read_text()
+        self.assertIn('lt.p1_sags_15m !== undefined ? fmtNum(lt.p1_sags_15m, 0) : "\u2014"', card)
+        self.assertIn('lt.p1_swells_15m !== undefined ? fmtNum(lt.p1_swells_15m, 0) : "\u2014"', card)
+        self.assertNotIn("? lt.p1_sags_15m :", card)
+        self.assertNotIn("? lt.p1_swells_15m :", card)
 
 
 if __name__ == "__main__":

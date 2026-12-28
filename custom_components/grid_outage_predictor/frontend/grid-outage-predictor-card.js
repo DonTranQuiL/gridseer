@@ -4,7 +4,7 @@
  * Zero external dependencies — pure Web Component + Shadow DOM + Canvas 2D + SVG.
  */
 
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.1.2";
 
 const TIER_META = {
   nominal:  { label: "NOMINAL",  color: "#10b981", glow: "rgba(16, 185, 129, 0.35)",  bg: "rgba(16, 185, 129, 0.12)" },
@@ -1823,8 +1823,8 @@ class GridOutagePredictorCard extends HTMLElement {
           <div class="meter-scale"><span>207V Min</span><span>230V Nom</span><span>253V Max</span></div>
           <div class="tel-sub">
             <span>Dev: ±${fmtNum(lt.p1_max_deviation_v, 1)} V</span>
-            <span>Sags 15m: ${lt.p1_sags_15m !== undefined ? lt.p1_sags_15m : "—"}</span>
-            <span>Swells: ${lt.p1_swells_15m !== undefined ? lt.p1_swells_15m : "—"}</span>
+            <span>Sags 15m: ${lt.p1_sags_15m !== undefined ? fmtNum(lt.p1_sags_15m, 0) : "—"}</span>
+            <span>Swells: ${lt.p1_swells_15m !== undefined ? fmtNum(lt.p1_swells_15m, 0) : "—"}</span>
           </div>
         </div>
 
