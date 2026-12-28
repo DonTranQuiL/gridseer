@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Any
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .const import (
     CONGESTION_TIERS,
@@ -153,15 +152,14 @@ class GridOutageRiskEngine:
     W_INT_THERMAL_X_MACRO = 2.15
     W_INT_LIGHTNING_X_P1 = 2.85
 
-    def __init__(self, congestion_tier: str = "normal", time_zone: str | None = None) -> None:
+    def __init__(self, congestion_tier: str = "normal", tz: tzinfo | None = None) -> None:
         self.congestion_multiplier = CONGESTION_TIERS.get(congestion_tier, 1.0)
         self.congestion_score = _clamp((self.congestion_multiplier - 1.0) / 1.5)
         self.brier_tracker = BrierTracker()
         self._last_ground_truth_ts: datetime | None = None
-        try:
-            self._tz = ZoneInfo(time_zone or "Europe/Amsterdam")
-        except (ZoneInfoNotFoundError, ValueError):
-            self._tz = ZoneInfo("Europe/Amsterdam")
+        # The caller resolves the time zone off the event loop (see __init__.py) and
+        # passes a ready tzinfo, so no time zone database is read from disk here.
+        self._tz: tzinfo = tz if tz is not None else UTC
 
     def _dynamic_prior_log_odds(self, dt: datetime) -> float:
         """Calculate dynamic structural prior L0 adjusted by congestion, local hour, and season."""

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -13,6 +13,7 @@ from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_CONGESTION_TIER,
@@ -78,6 +79,7 @@ class FusionRiskCoordinator(DataUpdateCoordinator[RiskAssessment]):
         realtime_grid: RealtimeGridCoordinator,
         regional_dso: RegionalDsoCoordinator,
         macro_forecast: MacroForecastCoordinator,
+        tz: tzinfo | None = None,
     ) -> None:
         super().__init__(
             hass,
@@ -92,7 +94,7 @@ class FusionRiskCoordinator(DataUpdateCoordinator[RiskAssessment]):
         self._macro_forecast = macro_forecast
         self._engine = GridOutageRiskEngine(
             congestion_tier=str(config.get(CONF_CONGESTION_TIER, "normal")),
-            time_zone=hass.config.time_zone,
+            tz=tz,
         )
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}.brier"
@@ -199,8 +201,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await regional_dso.async_refresh()
     await macro_forecast.async_refresh()
 
+    # Resolve the local time zone in the executor so tz data is never read on the event loop
+    tz = await dt_util.async_get_time_zone(hass.config.time_zone) or dt_util.get_default_time_zone()
+
     fusion = FusionRiskCoordinator(
-        hass, entry, config, local_p1, realtime_grid, regional_dso, macro_forecast
+        hass, entry, config, local_p1, realtime_grid, regional_dso, macro_forecast, tz=tz
     )
     await fusion.async_load_history()
     fusion.push(fusion.recalculate())

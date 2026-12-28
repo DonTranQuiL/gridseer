@@ -327,7 +327,9 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
             ) as resp:
                 diag = f"A65 HTTP {resp.status}"
                 if resp.status == 200:
-                    peak_load = parse_entsoe_load_xml(await resp.read())
+                    peak_load = await self.hass.async_add_executor_job(
+                        parse_entsoe_load_xml, await resp.read()
+                    )
                     if peak_load is not None:
                         ok = True
 
@@ -335,7 +337,9 @@ class MacroForecastCoordinator(DataUpdateCoordinator[MacroForecastTelemetry]):
                 URL_ENTSOE_API, params=unavail_params, timeout=aiohttp.ClientTimeout(total=20)
             ) as resp:
                 if resp.status == 200:
-                    unavail_cnt, unavail_mw = parse_entsoe_unavailability_xml(await resp.read())
+                    unavail_cnt, unavail_mw = await self.hass.async_add_executor_job(
+                        parse_entsoe_unavailability_xml, await resp.read()
+                    )
                     ok = True
         except (TimeoutError, aiohttp.ClientError) as err:
             _LOGGER.debug("ENTSO-E fetch error: %s", err)
